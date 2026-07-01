@@ -128,14 +128,36 @@ hr { border-color: #21262D; }
 
 # ── Load Data ─────────────────────────────────────────────────────────────────
 @st.cache_data
-def load_data():
-    df = pd.read_csv("creditcard.csv")
+def load_data(file):
+    df = pd.read_csv(file)
     df["Hour"] = (df["Time"] // 3600 % 24).astype(int)
     df["Amount_Bin"] = pd.cut(df["Amount"], bins=[0, 10, 50, 100, 500, 1000, df["Amount"].max()],
                                labels=["<$10", "$10-50", "$50-100", "$100-500", "$500-1K", ">$1K"])
     return df
 
-df = load_data()
+uploaded_file = st.sidebar.file_uploader(
+    "Upload creditcard.csv",
+    type=["csv"],
+    help="Download from: kaggle.com/datasets/mlg-ulb/creditcardfraud"
+)
+
+if uploaded_file is None:
+    st.markdown("""
+    <div style='text-align:center; padding: 4rem 2rem;'>
+        <div style='font-family:Space Grotesk; font-size:1.5rem; color:#E6EDF3; margin-bottom:1rem;'>
+            Upload your dataset to begin
+        </div>
+        <div style='color:#8B949E; font-size:0.95rem; line-height:1.8;'>
+            1. Download <b style='color:#79C0FF;'>creditcard.csv</b> from 
+            <a href='https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud' target='_blank' 
+            style='color:#79C0FF;'>Kaggle Credit Card Fraud Detection</a><br>
+            2. Use the <b style='color:#79C0FF;'>Upload creditcard.csv</b> button in the left sidebar
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+    st.stop()
+
+df = load_data(uploaded_file)
 
 fraud = df[df["Class"] == 1]
 legit = df[df["Class"] == 0]
